@@ -23,7 +23,7 @@ export function useAsync(fn, deps = []) {
       })
       .catch((error) => {
         // eslint-disable-next-line no-console
-        console.error('[mcfabs-site] data fetch failed:', error)
+        console.error('[MC FABS] data fetch failed:', error)
         if (isMounted.current) setState({ data: null, error, loading: false })
       })
 

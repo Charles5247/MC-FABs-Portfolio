@@ -21,6 +21,7 @@ The private content management studio for Faith Abah (MC FABS), built with React
    npm run dev
    ```
    The admin studio runs by default at `http://localhost:5174`.
+   `npm run preview` serves the production build at `http://localhost:4174`.
 
 ---
 

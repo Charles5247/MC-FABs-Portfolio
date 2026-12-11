@@ -5,7 +5,6 @@ services:
   - type: web
     name: mcfabs-site
     runtime: static
-    rootDir: mcfabs-site
     buildCommand: npm ci && npm run build
     staticPublishPath: ./dist
     envVars:

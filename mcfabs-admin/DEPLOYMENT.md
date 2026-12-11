@@ -3,6 +3,8 @@
 This guide covers deploying the private content management studio for Faith Abah (MC FABS) to **Vercel**, **Netlify**, or **Render**.
 
 > **Important:** This is a **separate project/site**, not a subroute inside the public portfolio site. Import the repository a second time and set the root directory to `mcfabs-admin`.
+>
+> Hosting providers do not use the Vite development port. The configured local port is `5174`, with preview port `4174`; deployed static files are served by the hosting provider over HTTP/HTTPS.
 
 ---
 

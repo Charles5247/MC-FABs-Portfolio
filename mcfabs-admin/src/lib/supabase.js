@@ -1,6 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 
-// Same Supabase project as mcfabs-site. This app uses the anon key + a
+// Same Supabase project as the public portfolio app. This app uses the anon key + a
 // signed-in Supabase Auth session (the single admin account) for all writes.
 // RLS policies grant write access only to the `authenticated` role — see
 // supabase/migration.sql at the repo root. No service-role key is used here.

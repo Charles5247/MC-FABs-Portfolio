@@ -1,4 +1,4 @@
-# MC FABS — Public Portfolio Site (`mcfabs-site`)
+# MC FABS — Public Portfolio Site
 
 The public-facing portfolio website for Faith Abah (MC FABS), built with React 19, Vite, and Tailwind CSS. Connects to a dedicated Supabase content backend for gallery items, journal/blog posts, masterclass events, and announcements.
 
@@ -6,10 +6,7 @@ The public-facing portfolio website for Faith Abah (MC FABS), built with React 1
 
 ## Quick Start (Local Development)
 
-1. Navigate to this directory:
-   ```sh
-   cd mcfabs-site
-   ```
+1. From the repository root:
 2. Copy environment variables:
    ```sh
    cp .env.example .env
@@ -21,6 +18,7 @@ The public-facing portfolio website for Faith Abah (MC FABS), built with React 1
    npm run dev
    ```
    The site runs by default at `http://localhost:5173`.
+   `npm run preview` serves the production build at `http://localhost:4173`.
 
 ---
 
@@ -47,7 +45,7 @@ Configure these in `.env` locally and in your hosting dashboard for production:
 
 ## Deployment Guides
 
-Because this repository is a monorepo containing both the public site (`mcfabs-site`) and admin studio (`mcfabs-admin`), **deploy each application as an independent project/site targeting its specific root directory.**
+This repository contains the public site at the repository root and the admin studio in `mcfabs-admin`. **Deploy each application as an independent project/site targeting its specific root directory.**
 
 ### Option 1: Deploying to Vercel (Recommended)
 
@@ -57,7 +55,7 @@ Because this repository is a monorepo containing both the public site (`mcfabs-s
 2. **Configure Project Settings**:
    - **Project Name**: `mcfabs-site` (or your preferred site name)
    - **Framework Preset**: `Vite`
-   - **Root Directory**: Click *Edit* and select `mcfabs-site`
+   - **Root Directory**: Repository root (leave blank or set to `.`)
    - **Build Command**: `npm run build`
    - **Output Directory**: `dist`
    - **Install Command**: `npm ci`
@@ -77,9 +75,9 @@ Because this repository is a monorepo containing both the public site (`mcfabs-s
    - Go to [Netlify Dashboard](https://app.netlify.com/) → **Add new site** → **Import an existing project**.
    - Connect your Git provider and choose the repository.
 2. **Build & Deploy Configuration**:
-   - **Base directory**: `mcfabs-site`
+   - **Base directory**: Repository root (leave blank or set to `.`)
    - **Build command**: `npm run build`
-   - **Publish directory**: `mcfabs-site/dist` (or `dist` if base directory is set to `mcfabs-site`)
+   - **Publish directory**: `dist`
 3. **Environment Variables**:
    - In **Site configuration → Environment variables**, add all the required `VITE_*` keys.
 4. **Single-Page Application (SPA) Routing**:
@@ -97,7 +95,7 @@ Because this repository is a monorepo containing both the public site (`mcfabs-s
 2. **Configure Settings**:
    - **Name**: `mcfabs-site`
    - **Branch**: `main` (or your default branch)
-   - **Root Directory**: `mcfabs-site`
+   - **Root Directory**: Repository root (leave blank or set to `.`)
    - **Build Command**: `npm run build`
    - **Publish Directory**: `dist`
 3. **Environment Variables**:

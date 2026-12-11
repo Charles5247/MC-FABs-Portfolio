@@ -29,7 +29,7 @@ if (!supabase) {
   // crashing the whole app in production (public marketing site).
   // eslint-disable-next-line no-console
   console.warn(
-    "[mcfabs-site] Missing VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY. " +
+    "[MC FABS] Missing VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY. " +
       "Copy .env.example to .env and fill in your Supabase project credentials.",
   );
 }

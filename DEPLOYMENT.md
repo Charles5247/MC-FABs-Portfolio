@@ -1,8 +1,10 @@
-# Deploying the Main Site (`mcfabs-site`)
+# Deploying the Public Portfolio Site
 
 This guide covers deploying the public portfolio site for Faith Abah (MC FABS) to **Vercel**, **Netlify**, or **Render**.
 
-> **Important:** This site is deployed as a standalone project targeting the `mcfabs-site` folder. The admin content studio (`mcfabs-admin`) is deployed as an entirely separate site/project with its own URL, settings, and deployment history.
+> **Important:** This site is located at the repository root. The admin content studio (`mcfabs-admin`) is deployed as an entirely separate site/project with its own URL, settings, and deployment history.
+>
+> Hosting providers do not use the Vite development port. Vercel, Netlify, and Render serve the built `dist` files over normal HTTP/HTTPS ports (typically 80/443); the configured local port is `5173`, with preview port `4173`.
 
 ---
 
@@ -34,7 +36,7 @@ Configure these variables in your hosting provider's dashboard under Environment
 3. Select your repository.
 4. Set configuration:
    - **Framework Preset**: `Vite`
-   - **Root Directory**: `mcfabs-site`
+   - **Root Directory**: Repository root (leave blank or set to `.`)
    - **Build Command**: `npm run build`
    - **Output Directory**: `dist`
    - **Install Command**: `npm ci`
@@ -51,9 +53,9 @@ Configure these variables in your hosting provider's dashboard under Environment
 1. In the [Netlify Dashboard](https://app.netlify.com/), click **Add new site → Import an existing project**.
 2. Authorize and choose your Git repository.
 3. Configure build settings:
-   - **Base directory**: `mcfabs-site`
+   - **Base directory**: Repository root (leave blank or set to `.`)
    - **Build command**: `npm run build`
-   - **Publish directory**: `mcfabs-site/dist` (or `dist`)
+   - **Publish directory**: `dist`
 4. Add all required `VITE_*` environment variables in **Site configuration → Environment variables**.
 5. Click **Deploy site**.
 6. SPA routing is automatically maintained by [`public/_redirects`](./public/_redirects) (`/* /index.html 200`), ensuring page refreshes on subroutes do not result in 404s.
@@ -68,7 +70,7 @@ Configure these variables in your hosting provider's dashboard under Environment
 3. Configure site settings:
    - **Name**: `mcfabs-site`
    - **Branch**: `main`
-   - **Root Directory**: `mcfabs-site`
+   - **Root Directory**: Repository root (leave blank or set to `.`)
    - **Build Command**: `npm run build`
    - **Publish Directory**: `dist`
 4. In the **Environment** tab:

@@ -2,12 +2,12 @@
  * MC FABS — Shared Design Tokens
  * -------------------------------
  * Single source of truth for brand colors + fonts, shared conceptually
- * across mcfabs-site and mcfabs-admin. Because these are two separate
- * Vite projects/repos with no shared build tooling, this file is
+ * across the public portfolio app and mcfabs-admin. Because these are two
+ * separate Vite projects with no shared build tooling, this file is
  * duplicated into each project at `src/styles/tokens.css`.
  *
  * IMPORTANT: If you change a token here, copy this file into BOTH
- * `mcfabs-site/src/styles/tokens.css` and `mcfabs-admin/src/styles/tokens.css`
+ * `src/styles/tokens.css` and `mcfabs-admin/src/styles/tokens.css`
  * to keep them in sync. See root README.md "Keeping design tokens in sync".
  */
 

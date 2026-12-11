@@ -8,10 +8,12 @@ export default defineConfig({
   server: {
     host: true,
     port: 5173,
-    allowedHosts: ['gl3lrbmz-5173.uks1.devtunnels.ms'],
+    strictPort: true,
+    allowedHosts: ['.devtunnels.ms'],
   },
   preview: {
     host: true,
     port: 4173,
+    allowedHosts: ['.devtunnels.ms'],
   },
 })
