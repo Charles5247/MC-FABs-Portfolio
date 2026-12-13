@@ -14,20 +14,20 @@ This guide covers deploying the private content management studio for Faith Abah
 | --- | --- |
 | `VITE_SUPABASE_URL` | Dedicated content project's Supabase URL |
 | `VITE_SUPABASE_ANON_KEY` | Public / anon API key (never use service-role key) |
-| `VITE_PUBLIC_SITE_URL` | Main public site's production origin (e.g. `https://mcfabs.com`) |
+| `VITE_PUBLIC_SITE_URL` | Main public site's production origin (e.g. `https://mcfabs.ng`) |
 
 ---
 
 ## Supabase Auth Configuration
 
 Before deploying:
-1. Under **Authentication → URL Configuration**:
-   - **Site URL**: Enter the admin production origin (e.g., `https://admin.mcfabs.com`).
-   - **Redirect URLs**: Add both `https://admin.mcfabs.com/**` and `http://localhost:5174/**`.
-2. Under **Authentication → Providers → Email**:
+1. Under **Authentication â†’ URL Configuration**:
+   - **Site URL**: Enter the admin production origin (e.g., `https://admin.mcfabs.ng`).
+   - **Redirect URLs**: Add both `https://admin.mcfabs.ng/**` and `http://localhost:5174/**`.
+2. Under **Authentication â†’ Providers â†’ Email**:
    - Disable **Enable Signup** (public registration must be disabled).
    - Disable anonymous sign-ins.
-3. Under **Authentication → Users**:
+3. Under **Authentication â†’ Users**:
    - Manually provision only trusted admin accounts. RLS grants full editing privileges to authenticated users in this dedicated project.
 
 ---
@@ -35,7 +35,7 @@ Before deploying:
 ## 1. Deploying to Vercel
 
 1. Push your repository to Git.
-2. In [Vercel](https://vercel.com/dashboard), click **Add New... → Project**.
+2. In [Vercel](https://vercel.com/dashboard), click **Add New... â†’ Project**.
 3. Select the repository (imported as a separate project).
 4. Configure settings:
    - **Project Name**: `mcfabs-admin`
@@ -51,19 +51,19 @@ Before deploying:
    - `VITE_PUBLIC_SITE_URL`
 6. Click **Deploy**.
    - SPA route rewrites and search engine blocking (`X-Robots-Tag: noindex, nofollow`) are pre-configured in [`vercel.json`](./vercel.json).
-7. Under **Settings → Domains**, assign your admin domain or subdomain (e.g., `admin.mcfabs.com`).
+7. Under **Settings â†’ Domains**, assign your admin domain or subdomain (e.g., `admin.mcfabs.com`).
 
 ---
 
 ## 2. Deploying to Netlify
 
-1. In [Netlify](https://app.netlify.com/), click **Add new site → Import an existing project**.
+1. In [Netlify](https://app.netlify.com/), click **Add new site â†’ Import an existing project**.
 2. Select your repository.
 3. Configure build settings:
    - **Base directory**: `mcfabs-admin`
    - **Build command**: `npm run build`
    - **Publish directory**: `mcfabs-admin/dist` (or `dist`)
-4. In **Site configuration → Environment variables**, add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_PUBLIC_SITE_URL`.
+4. In **Site configuration â†’ Environment variables**, add `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, and `VITE_PUBLIC_SITE_URL`.
 5. Click **Deploy site**.
    - SPA rewrites are provided by [`public/_redirects`](./public/_redirects).
    - Search indexing prevention (`X-Robots-Tag: noindex, nofollow`) is configured via [`public/_headers`](./public/_headers).
@@ -73,7 +73,7 @@ Before deploying:
 
 ## 3. Deploying to Render
 
-1. In [Render](https://dashboard.render.com/), click **New + → Static Site**.
+1. In [Render](https://dashboard.render.com/), click **New + â†’ Static Site**.
 2. Connect the Git repository.
 3. Configure site settings:
    - **Name**: `mcfabs-admin`

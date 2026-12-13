@@ -1,92 +1,65 @@
-# Deploying the Public Portfolio Site
+# Deploy MC FABS to Vercel
 
-This guide covers deploying the public portfolio site for Faith Abah (MC FABS) to **Vercel**, **Netlify**, or **Render**.
+Deploy this repository twice: the public site from the repository root and the admin studio from `mcfabs-admin`. They are separate Vercel projects sharing one Supabase content project. The intended production addresses are `https://mcfabs.ng` and `https://admin.mcfabs.ng`.
 
-> **Important:** This site is located at the repository root. The admin content studio (`mcfabs-admin`) is deployed as an entirely separate site/project with its own URL, settings, and deployment history.
->
-> Hosting providers do not use the Vite development port. Vercel, Netlify, and Render serve the built `dist` files over normal HTTP/HTTPS ports (typically 80/443); the configured local port is `5173`, with preview port `4173`.
+## Before deployment
 
----
+1. Push the repository to GitHub, GitLab, or Bitbucket. Keep `.env` files out of Git.
+2. Have the dedicated Supabase project URL and its public/anon key ready. Never put a secret or service-role key in a `VITE_*` variable; Vite exposes those values to browsers.
+3. Confirm the ticketing URL, booking email or WhatsApp number, and any social profile URLs. At least one booking contact method is needed for working enquiries.
 
-## Required Environment Variables
+## 1. Public site project
 
-Configure these variables in your hosting provider's dashboard under Environment Variables:
+In [Vercel](https://vercel.com/dashboard), select **Add New → Project**, import this repository, and use:
 
-| Variable | Description |
+| Setting | Value |
 | --- | --- |
-| `VITE_SUPABASE_URL` | Dedicated content project's Supabase URL |
-| `VITE_SUPABASE_ANON_KEY` | Content project's public/anon key (never use service-role key) |
-| `VITE_SITE_URL` | Exact public production origin without trailing slash (e.g. `https://mcfabs.com`) |
-| `VITE_TICKETING_URL` | Destination URL for external masterclass ticket sales |
-| `VITE_BOOKING_EMAIL` | Verified booking inbox address |
-| `VITE_WHATSAPP_NUMBER` | Verified international WhatsApp number (country code + number, digits only) |
-| `VITE_INSTAGRAM_URL` | *(Optional)* Profile URL |
-| `VITE_X_URL` | *(Optional)* Profile URL |
-| `VITE_TIKTOK_URL` | *(Optional)* Profile URL |
-| `VITE_YOUTUBE_URL` | *(Optional)* Profile URL |
+| Project name | `mcfabs-site` (suggested) |
+| Framework preset | Vite |
+| Root directory | Repository root (`.`) |
+| Install command | `npm ci` |
+| Build command | `npm run build` |
+| Output directory | `dist` |
 
-> *Note:* At least one booking contact method (`VITE_BOOKING_EMAIL` or `VITE_WHATSAPP_NUMBER`) is required before launching, otherwise the contact form only prepares a copyable brief and alerts the user that it has not been sent.
+Set these **Production** environment variables before the first deploy:
 
----
+| Variable | Value |
+| --- | --- |
+| `VITE_SUPABASE_URL` | Dedicated content project's URL |
+| `VITE_SUPABASE_ANON_KEY` | That project's public/publishable or legacy anon key |
+| `VITE_SITE_URL` | `https://mcfabs.ng` |
+| `VITE_TICKETING_URL` | Verified external masterclass ticket URL |
+| `VITE_BOOKING_EMAIL` | Verified booking inbox, if used |
+| `VITE_WHATSAPP_NUMBER` | International number, country code and digits only, if used |
+| `VITE_INSTAGRAM_URL`, `VITE_X_URL`, `VITE_TIKTOK_URL`, `VITE_YOUTUBE_URL` | Optional verified profile URLs |
 
-## 1. Deploying to Vercel
+Deploy. The root [`vercel.json`](./vercel.json) provides SPA rewrites for direct visits and refreshes. If you change a `VITE_*` value later, redeploy because Vite embeds it at build time.
 
-1. Push your code to your Git provider (GitHub, GitLab, Bitbucket).
-2. Go to [Vercel](https://vercel.com/dashboard) and click **Add New... → Project**.
-3. Select your repository.
-4. Set configuration:
-   - **Framework Preset**: `Vite`
-   - **Root Directory**: Repository root (leave blank or set to `.`)
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-   - **Install Command**: `npm ci`
-   - **Node.js Version**: `20.x` or `24.x` (under Project Settings → General)
-5. Add all required environment variables under **Environment Variables**.
-6. Click **Deploy**.
-7. Single-page application rewrites are pre-configured in [`vercel.json`](./vercel.json).
-8. Once deployed, add your custom domain in **Settings → Domains** and verify `VITE_SITE_URL` matches.
+## 2. Admin project
 
----
+Import the **same repository again** as a second Vercel project. Set **Root Directory** to `mcfabs-admin`; use Vite, `npm ci`, `npm run build`, and output directory `dist` (relative to that root). Suggested project name: `mcfabs-admin`.
 
-## 2. Deploying to Netlify
+Set its **Production** environment variables to the same `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as the public project, plus `VITE_PUBLIC_SITE_URL=https://mcfabs.ng`. Deploy. The admin [`vercel.json`](./mcfabs-admin/vercel.json) supplies SPA rewrites and a `noindex, nofollow` response header. See the [admin deployment guide](./mcfabs-admin/DEPLOYMENT.md) for Supabase Auth setup and admin checks.
 
-1. In the [Netlify Dashboard](https://app.netlify.com/), click **Add new site → Import an existing project**.
-2. Authorize and choose your Git repository.
-3. Configure build settings:
-   - **Base directory**: Repository root (leave blank or set to `.`)
-   - **Build command**: `npm run build`
-   - **Publish directory**: `dist`
-4. Add all required `VITE_*` environment variables in **Site configuration → Environment variables**.
-5. Click **Deploy site**.
-6. SPA routing is automatically maintained by [`public/_redirects`](./public/_redirects) (`/* /index.html 200`), ensuring page refreshes on subroutes do not result in 404s.
-7. Configure custom domain in **Domain management**.
+## 3. Connect `mcfabs.ng` after purchase
 
----
+1. In the **public** Vercel project, open **Settings → Domains** and add `mcfabs.ng`. Add `www.mcfabs.ng` too and set it to redirect to `mcfabs.ng` so there is one canonical address.
+2. In the **admin** Vercel project, add `admin.mcfabs.ng` under **Settings → Domains**.
+3. At the domain registrar or DNS provider, create the exact DNS records Vercel shows for each domain: normally an **A** record for the apex (`@`) and **CNAME** records for `www` and `admin`. Vercel may give project-specific targets or require a TXT verification record, so copy its displayed values instead of assuming a fixed IP or CNAME. If delegating nameservers to Vercel, preserve any existing mail and other DNS records there.
+4. Wait until Vercel marks all domains configured and HTTPS certificates are active. Set `mcfabs.ng` as the public project's primary domain and confirm `www` redirects to it.
+5. Confirm `VITE_SITE_URL` and `VITE_PUBLIC_SITE_URL` use `https://mcfabs.ng`, then redeploy both projects if either value changed.
 
-## 3. Deploying to Render
+Vercel's [custom-domain guide](https://vercel.com/docs/domains/working-with-domains/add-a-domain) explains the dashboard DNS checks.
 
-1. In the [Render Dashboard](https://dashboard.render.com/), click **New + → Static Site**.
-2. Connect your Git repository.
-3. Configure site settings:
-   - **Name**: `mcfabs-site`
-   - **Branch**: `main`
-   - **Root Directory**: Repository root (leave blank or set to `.`)
-   - **Build Command**: `npm run build`
-   - **Publish Directory**: `dist`
-4. In the **Environment** tab:
-   - Add `NODE_VERSION`: `22` (or `24`)
-   - Add all required `VITE_*` environment variables.
-5. In the **Redirects/Rewrites** tab, add an SPA fallback rewrite:
-   - **Type**: `Rewrite`
-   - **Source**: `/*`
-   - **Destination**: `/index.html`
-6. Click **Create Static Site**.
+## 4. Supabase Auth and search files
 
----
+In Supabase **Authentication → URL Configuration**, set **Site URL** to `https://admin.mcfabs.ng` and add `https://admin.mcfabs.ng/**` plus `http://localhost:5174/**` to **Redirect URLs**. Use the exact production origin for any production callback path. Disable public signups and anonymous sign-ins, and provision only trusted admin users. See [Supabase redirect URL guidance](https://supabase.com/docs/guides/auth/redirect-urls).
 
-## Launch Verification
+Before the final public deploy, replace the old Render address in [`public/robots.txt`](./public/robots.txt) with `https://mcfabs.ng/sitemap.xml`. Generate [`public/sitemap.xml`](./public/sitemap.xml) with the production `VITE_SITE_URL` and the Supabase public credentials by running `npm run build:sitemap` locally. Commit those generated files and redeploy the public project. Re-run the sitemap command when published blog posts change.
 
-- Direct route refreshes: Open `/`, `/masterclass`, `/blog`, and a published `/blog/:slug` directly in the browser and refresh.
-- Enquiries: Test sending an enquiry through both email and WhatsApp channels.
-- External Links: Confirm that the masterclass ticket button routes to the correct external ticketing system.
-- Sitemap: With production variables in place, run `npm run build:sitemap`, commit, and redeploy.
+## Launch checks
+
+- Open `https://mcfabs.ng`, `/masterclass`, `/blog`, and a published `/blog/<slug>` directly; refresh each route.
+- Open `https://admin.mcfabs.ng/dashboard` while signed out, then sign in with a provisioned admin account and refresh a deep route.
+- Confirm public content loads, admin edits appear on the public site, and booking and ticket links reach their intended destinations.
+- Check `https://mcfabs.ng/robots.txt` and `/sitemap.xml` for the new domain; confirm the admin response includes `X-Robots-Tag: noindex, nofollow`.
