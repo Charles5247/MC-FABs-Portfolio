@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import StatusBanner from '../components/StatusBanner'
+import { MEDIA_BUCKET, mediaTitle, uploadMedia } from '../lib/mediaUpload'
 
-const BUCKET = 'media'
+const BUCKET = MEDIA_BUCKET
 
 export default function GalleryManager() {
   const [images, setImages] = useState([])
@@ -15,6 +16,10 @@ export default function GalleryManager() {
   const [altText, setAltText] = useState('')
   const [tags, setTags] = useState('general')
   const [uploading, setUploading] = useState(false)
+  const [batchFiles, setBatchFiles] = useState([])
+  const [batchProgress, setBatchProgress] = useState('')
+  const [batchErrors, setBatchErrors] = useState([])
+  const [batchInputKey, setBatchInputKey] = useState(0)
 
   const load = async () => {
     setLoading(true)
@@ -85,6 +90,48 @@ export default function GalleryManager() {
     }
   }
 
+  const handleBatchUpload = async (event) => {
+    event.preventDefault()
+    if (!batchFiles.length) return
+    setUploading(true)
+    setBatchErrors([])
+    const failures = []
+    let added = 0
+    const tagList = tags.split(',').map(tag => tag.trim()).filter(Boolean)
+    for (const [index, batchFile] of batchFiles.entries()) {
+      if (!batchFile.type.startsWith('image/')) {
+        failures.push(`${batchFile.name}: not an image`)
+        continue
+      }
+      setBatchProgress(`${index + 1}/${batchFiles.length}: ${batchFile.name}`)
+      try {
+        const uploaded = await uploadMedia(batchFile, 'gallery', percent => setBatchProgress(`${index + 1}/${batchFiles.length}: ${batchFile.name} ${percent}%`))
+        const title = mediaTitle(batchFile)
+        const { error } = await supabase.from('gallery_images').insert({
+          image_url: uploaded.url,
+          caption: title,
+          alt_text: title,
+          tags: tagList.length ? tagList : ['general'],
+          sort_order: images.length + index,
+        })
+        if (error) {
+          await supabase.storage.from(BUCKET).remove([uploaded.path])
+          throw error
+        }
+        added += 1
+      } catch (error) {
+        failures.push(`${batchFile.name}: ${error.message}`)
+      }
+    }
+    setBatchFiles([])
+    setBatchInputKey(key => key + 1)
+    setBatchProgress('')
+    setBatchErrors(failures)
+    setStatus({ type: failures.length ? 'error' : 'success', message: `${added} photo${added === 1 ? '' : 's'} added; ${failures.length} failed.` })
+    setUploading(false)
+    load()
+  }
+
   const move = async (index, direction) => {
     const newIndex = index + direction
     if (newIndex < 0 || newIndex >= images.length) return
@@ -99,6 +146,19 @@ export default function GalleryManager() {
     <div>
       <h1 className="font-display text-3xl text-ink">Gallery</h1>
       <StatusBanner status={status} />
+
+      <form onSubmit={handleBatchUpload} className="mt-4 max-w-lg space-y-3 border border-ink/10 bg-white p-4">
+        <h2 className="font-display text-xl">Upload multiple photos</h2>
+        <p className="text-sm text-ink/70">Choose several photos at once. File names become captions and alt text; edit each photo afterward if needed. Tags come from the field below.</p>
+        <input key={batchInputKey} type="file" accept="image/*" multiple required onChange={event => setBatchFiles(Array.from(event.target.files || []))} className="block w-full text-sm" />
+        <label className="block text-sm">Tags for this batch (comma separated)
+          <input type="text" value={tags} onChange={event => setTags(event.target.value)} className="mt-1 block w-full border border-ink/20 px-3 py-2" />
+        </label>
+        <p className="text-sm">{batchFiles.length} selected</p>
+        <button type="submit" disabled={uploading || !batchFiles.length} className="rounded-sm bg-marquee-pink px-5 py-2.5 font-semibold text-white disabled:opacity-60">Upload photos</button>
+        {batchProgress && <p role="status" className="text-sm">{batchProgress}</p>}
+        {batchErrors.length > 0 && <ul className="text-sm text-marquee-pink">{batchErrors.map(error => <li key={error}>{error}</li>)}</ul>}
+      </form>
 
       <form onSubmit={handleUpload} className="mt-4 max-w-lg space-y-3 border border-ink/10 bg-white p-4">
         <p className="text-sm text-ink/70">Upload a file or paste a public image URL. For Google Drive, set the file to anyone with the link and use its direct image URL.</p>

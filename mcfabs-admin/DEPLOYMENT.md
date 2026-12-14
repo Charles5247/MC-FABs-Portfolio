@@ -20,6 +20,8 @@ This guide covers deploying the private content management studio for Faith Abah
 
 ## Supabase Auth Configuration
 
+Create a **public** Supabase Storage bucket named exactly `media` in the dedicated content project. Keep the storage policies from the root `supabase/migration.sql`. The Gallery and Videos editors support multi-file selection; video uploads over 6 MB use resumable transfer. Set the bucket and global file size limits to accommodate your videos (the Supabase Free plan has a 50 MB per-file ceiling). Verify one photo and one video on the public site after uploading.
+
 Run the root [`supabase/media-content.sql`](../supabase/media-content.sql) in the dedicated Supabase content project after the original migration to enable the **Videos** and **Home content** editors. Then run [`supabase/gallery-seed.sql`](../supabase/gallery-seed.sql) once if the gallery table is empty. Both Vercel projects must point to this same project. Gallery supports uploads and public image URLs; video reels accept public Google Drive file links. Share Drive files with anyone with the link as Viewer, then check they display on the public site. If a Drive photo fails to load, upload it to the `media` bucket using Gallery instead.
 
 Before deploying:
