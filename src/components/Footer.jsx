@@ -21,7 +21,7 @@ export default function Footer() {
             <ul className="mt-3 space-y-2 text-sm">
               {NAV_LINKS.map((link) => (
                 <li key={link.label}>
-                  <Link to={link.href} className="hover:text-marquee-pink">
+                  <Link to={link.href} className="hover:text-spark-gold">
                     {link.label}
                   </Link>
                 </li>
@@ -31,7 +31,7 @@ export default function Footer() {
                   href={TICKETING_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-marquee-pink"
+                  className="hover:text-spark-gold"
                 >
                   Masterclass Tickets
                 </a>
@@ -48,7 +48,7 @@ export default function Footer() {
                     href={s.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hover:text-marquee-pink"
+                    className="hover:text-spark-gold"
                     aria-label={`${BRAND.stageName} on ${s.label}`}
                   >
                     {s.label}

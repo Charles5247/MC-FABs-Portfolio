@@ -29,7 +29,7 @@ export async function fetchGalleryImages({ tag } = {}) {
       }
 
       const { data, error } = await query;
-      if (!error && data && data.length > 0) {
+      if (!error && data) {
         return data;
       }
     } catch {
@@ -38,6 +38,25 @@ export async function fetchGalleryImages({ tag } = {}) {
   }
 
   return getCuratedGalleryImages(tag);
+}
+
+/** Read admin-managed reels. Fallback to curated reels if the content table is unavailable. */
+export async function fetchVideoReels(type) {
+  if (!supabase) return null;
+  const { data, error } = await supabase
+    .from('video_reels')
+    .select('id, title, subtitle, category, duration, thumbnail, video_url, highlight')
+    .eq('type', type)
+    .order('sort_order', { ascending: true });
+  if (error) throw error;
+  return data.map(({ video_url, ...reel }) => ({ ...reel, videoUrl: video_url }));
+}
+
+export async function fetchSiteContent() {
+  if (!supabase) return {};
+  const { data, error } = await supabase.from('site_content').select('key, value');
+  if (error) throw error;
+  return Object.fromEntries(data.map(({ key, value }) => [key, value]));
 }
 
 /**

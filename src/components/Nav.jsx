@@ -35,7 +35,7 @@ export default function Nav() {
       >
         <Link
           to="/"
-          className="font-display text-lg font-semibold tracking-wide text-paper hover:text-marquee-pink"
+          className="font-display text-lg font-semibold tracking-wide text-paper hover:text-spark-gold"
         >
           {BRAND.stageName.toUpperCase()}
         </Link>
@@ -45,7 +45,7 @@ export default function Nav() {
             <li key={link.label}>
               <Link
                 to={resolveHref(link.href)}
-                className="eyebrow text-paper/80 transition hover:text-marquee-pink"
+                className="eyebrow text-paper/80 transition hover:text-spark-gold"
               >
                 {link.label}
               </Link>

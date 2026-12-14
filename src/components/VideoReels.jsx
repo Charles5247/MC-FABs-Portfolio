@@ -4,6 +4,7 @@ import {
   MASTERCLASS_VIDEO_REELS,
 } from '../lib/constants'
 import { parseVideoSource } from '../lib/videoUtils'
+import { fetchVideoReels } from '../lib/api'
 
 export default function VideoReels({
   type = 'events',
@@ -13,7 +14,17 @@ export default function VideoReels({
   reels: customReels,
 }) {
   const defaultReels = type === 'masterclass' ? MASTERCLASS_VIDEO_REELS : EVENT_VIDEO_REELS
-  const reels = customReels || defaultReels
+  const [managedReels, setManagedReels] = useState(null)
+  useEffect(() => {
+    let active = true
+    fetchVideoReels(type).then((items) => {
+      if (active) setManagedReels(items)
+    }).catch(() => {
+      if (active) setManagedReels(null)
+    })
+    return () => { active = false }
+  }, [type])
+  const reels = customReels || managedReels || defaultReels
   const scrollContainerRef = useRef(null)
   const [activeReel, setActiveReel] = useState(null)
 

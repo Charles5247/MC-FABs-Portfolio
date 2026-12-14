@@ -13,12 +13,12 @@
 
 :root {
   /* Brand colors */
-  --color-ink: #1D1A39;          /* primary dark background */
-  --color-plum: #451952;         /* secondary dark / section background */
-  --color-marquee-pink: #E4227A; /* accent — CTAs, highlights, links */
-  --color-spark-gold: #F3A25A;   /* secondary accent — dashed borders, labels */
-  --color-paper: #F7F1EC;        /* light section background */
-  --color-blush: #E8BCB9;        /* soft accent text/dividers on dark bg */
+  --color-ink: #703104;          /* primary dark background */
+  --color-plum: #4E2102;         /* secondary dark / section background */
+  --color-marquee-pink: #D11672; /* accent — CTAs, highlights, links */
+  --color-spark-gold: #FFC2E0;   /* secondary accent — dashed borders, labels */
+  --color-paper: #FFFFFF;        /* light section background */
+  --color-blush: #FFE3F1;        /* soft accent text/dividers on dark bg */
 
   /* Fonts */
   --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;

@@ -14,8 +14,16 @@ import PressStrip from '../components/PressStrip'
 import ContactSection from '../components/ContactSection'
 import AnnouncementPopup from '../components/AnnouncementPopup'
 import { BRAND, SITE_URL, CONTACT } from '../lib/constants'
+import { useEffect, useState } from 'react'
+import { fetchSiteContent } from '../lib/api'
 
 export default function Home() {
+  const [content, setContent] = useState({})
+  useEffect(() => {
+    let active = true
+    fetchSiteContent().then(values => { if (active) setContent(values) }).catch(() => {})
+    return () => { active = false }
+  }, [])
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Person',
@@ -37,9 +45,9 @@ export default function Home() {
       <AnnouncementPopup placement="sitewide" />
       <main id="main-content">
         {/* Hero renders the page's single <h1> (Faith Abah's name) */}
-        <Hero />
+        <Hero content={content} />
         <Marquee />
-        <About />
+        <About content={content} />
         <RoleBlocksSection />
         <StatsBar />
         <Gallery tag="general" heading="Moments On Stage" eyebrow="Gallery" />

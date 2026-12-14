@@ -9,6 +9,8 @@ export default function GalleryManager() {
   const [loading, setLoading] = useState(true)
   const [status, setStatus] = useState(null)
   const [file, setFile] = useState(null)
+  const [imageUrl, setImageUrl] = useState('')
+  const [editing, setEditing] = useState(null)
   const [caption, setCaption] = useState('')
   const [altText, setAltText] = useState('')
   const [tags, setTags] = useState('general')
@@ -32,27 +34,36 @@ export default function GalleryManager() {
 
   const handleUpload = async (e) => {
     e.preventDefault()
-    if (!file) return
+    if (!file && !imageUrl.trim()) return
     setUploading(true)
     setStatus(null)
     try {
-      const path = `gallery/${Date.now()}-${file.name}`
-      const { error: uploadError } = await supabase.storage.from(BUCKET).upload(path, file)
-      if (uploadError) throw uploadError
-      const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(path)
+      let url = imageUrl.trim()
+      if (file) {
+        const path = `gallery/${Date.now()}-${file.name}`
+        const { error: uploadError } = await supabase.storage.from(BUCKET).upload(path, file)
+        if (uploadError) throw uploadError
+        const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(path)
+        url = pub.publicUrl
+      }
 
       const tagList = tags.split(',').map((t) => t.trim()).filter(Boolean)
-      const { error: insertError } = await supabase.from('gallery_images').insert({
-        image_url: pub.publicUrl,
+      const payload = {
+        image_url: url,
         caption,
         alt_text: altText,
         tags: tagList.length ? tagList : ['general'],
-        sort_order: images.length,
-      })
+        sort_order: editing ? images.find(img => img.id === editing)?.sort_order ?? 0 : images.length,
+      }
+      const { error: insertError } = editing
+        ? await supabase.from('gallery_images').update(payload).eq('id', editing)
+        : await supabase.from('gallery_images').insert(payload)
       if (insertError) throw insertError
 
-      setStatus({ type: 'success', message: 'Image uploaded and added to the gallery.' })
+      setStatus({ type: 'success', message: editing ? 'Image updated.' : 'Image added to the gallery.' })
       setFile(null)
+      setImageUrl('')
+      setEditing(null)
       setCaption('')
       setAltText('')
       setTags('general')
@@ -90,15 +101,19 @@ export default function GalleryManager() {
       <StatusBanner status={status} />
 
       <form onSubmit={handleUpload} className="mt-4 max-w-lg space-y-3 border border-ink/10 bg-white p-4">
+        <p className="text-sm text-ink/70">Upload a file or paste a public image URL. For Google Drive, set the file to anyone with the link and use its direct image URL.</p>
         <div>
           <label className="eyebrow block text-ink/70">Image file</label>
           <input
             type="file"
             accept="image/*"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-            required
             className="mt-1 block w-full text-sm"
           />
+        </div>
+        <div>
+          <label className="eyebrow block text-ink/70" htmlFor="gallery-image-url">Image URL</label>
+          <input id="gallery-image-url" type="url" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} className="mt-1 w-full border border-ink/20 px-3 py-2" />
         </div>
         <div>
           <label className="eyebrow block text-ink/70">Caption (optional)</label>
@@ -133,8 +148,9 @@ export default function GalleryManager() {
           disabled={uploading}
           className="rounded-sm bg-marquee-pink px-5 py-2.5 font-semibold text-paper disabled:opacity-60"
         >
-          {uploading ? 'Uploading\u2026' : 'Upload Image'}
+          {uploading ? 'Saving\u2026' : editing ? 'Save Image' : 'Add Image'}
         </button>
+        {editing && <button type="button" className="ml-2 border border-ink/20 px-5 py-2.5" onClick={() => { setEditing(null); setImageUrl(''); setFile(null); setCaption(''); setAltText(''); setTags('general') }}>Cancel</button>}
       </form>
 
       <h2 className="mt-8 font-display text-xl text-ink">Current Images ({images.length})</h2>
@@ -148,6 +164,7 @@ export default function GalleryManager() {
               <p className="mt-2 text-xs text-ink/60">{img.caption}</p>
               <p className="text-xs text-ink/40">tags: {(img.tags || []).join(', ')}</p>
               <div className="mt-2 flex gap-2 text-xs">
+                <button onClick={() => { setEditing(img.id); setImageUrl(img.image_url); setCaption(img.caption || ''); setAltText(img.alt_text || ''); setTags((img.tags || []).join(', ')); window.scrollTo({ top: 0, behavior: 'smooth' }) }} className="border border-ink/20 px-2 py-1">Edit</button>
                 <button onClick={() => move(i, -1)} className="border border-ink/20 px-2 py-1">↑</button>
                 <button onClick={() => move(i, 1)} className="border border-ink/20 px-2 py-1">↓</button>
                 <button

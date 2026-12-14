@@ -20,6 +20,8 @@ This guide covers deploying the private content management studio for Faith Abah
 
 ## Supabase Auth Configuration
 
+Run the root [`supabase/media-content.sql`](../supabase/media-content.sql) in the dedicated Supabase content project after the original migration to enable the **Videos** and **Home content** editors. Then run [`supabase/gallery-seed.sql`](../supabase/gallery-seed.sql) once if the gallery table is empty. Both Vercel projects must point to this same project. Gallery supports uploads and public image URLs; video reels accept public Google Drive file links. Share Drive files with anyone with the link as Viewer, then check they display on the public site. If a Drive photo fails to load, upload it to the `media` bucket using Gallery instead.
+
 Before deploying:
 1. Under **Authentication â†’ URL Configuration**:
    - **Site URL**: Enter the admin production origin (e.g., `https://admin.mcfabs.ng`).

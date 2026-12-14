@@ -4,6 +4,8 @@ import { useAuth } from '../lib/AuthContext'
 const LINKS = [
   { to: '/dashboard', label: 'Overview', icon: '◈' },
   { to: '/dashboard/gallery', label: 'Gallery', icon: '▧' },
+  { to: '/dashboard/home', label: 'Home content', icon: '✎' },
+  { to: '/dashboard/videos', label: 'Videos', icon: '▶' },
   { to: '/dashboard/announcements', label: 'Announcements', icon: '◉' },
   { to: '/dashboard/blog', label: 'Journal', icon: '≡' },
   { to: '/dashboard/masterclass', label: 'Masterclass', icon: '✦' },
